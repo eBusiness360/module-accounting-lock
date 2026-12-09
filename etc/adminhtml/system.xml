@@ -11,7 +11,7 @@
     <system>
         <!-- Onglet « Maxcode » commun aux modules Maxcode : la même déclaration est fusionnée avec celle des autres. -->
         <tab id="maxcode" translate="label" sortOrder="400">
-            <label>Maxcode</label>
+            <label>Maxcode by eBusiness360.fr</label>
         </tab>
         <section id="maxcode_accounting_lock" translate="label" type="text" sortOrder="80"
                  showInDefault="1" showInWebsite="1" showInStore="0">
