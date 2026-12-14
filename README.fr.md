@@ -4,7 +4,7 @@
 
 # Maxcode Accounting Lock pour Magento 2
 
-**Une facture ou un avoir émis ne peuvent plus être annulés : le bouton Annuler disparaît et toutes les autres voies d'annulation sont refusées. Gratuit, sans surcharge du cœur, un seul réglage.**
+**Une facture ou un avoir émis ne peuvent plus être annulés : le bouton Annuler disparaît et toutes les autres voies d'annulation sont refusées. En option, les ajustements d'avoir, auxquels Magento n'applique aucune TVA, peuvent être interdits. Gratuit, sans surcharge du cœur, deux réglages.**
 
 ![Licence : CLUF gratuit](https://img.shields.io/badge/licence-CLUF%20gratuit-1E4FA3)
 ![Magento 2.4](https://img.shields.io/badge/Magento-2.4.x-F26322)
@@ -33,12 +33,14 @@ chiffres que vous avez déclarés ne sont plus ceux de la base.
   (`POST /V1/invoices/:id/void`, `POST /V1/creditmemo/:id`) et tout code qui appelle les services de Magento.
   Magento n'a pas de mutation GraphQL pour annuler une facture ou un avoir.
 - **Une ligne de journal par tentative bloquée**, sans donnée personnelle : le type du document, son numéro
-  interne, l'opération et le mot `blocked` (`var/log/maxcode_accounting_lock.log`).
-- **Un seul réglage**, activé par défaut : *Boutiques > Configuration > Maxcode > Accounting Lock*. Par défaut ou par
+  interne, l'opération et le mot `blocked` (`var/log/maxcode_accounting_lock.log`). Un ajustement refusé est
+  noté avec le numéro interne de la commande et l'opération `adjustment`.
+- **Un réglage pour le blocage**, activé par défaut : *Boutiques > Configuration > Maxcode > Accounting Lock*. Par défaut ou par
   site web : une boutique à plusieurs sites web peut le désactiver pour l'un d'eux.
+- **En option (désactivé par défaut) : interdire les ajustements d'avoir.** Voir [Ajustements d'avoir](#ajustements-davoir-option).
 - **L'annulation d'une commande n'est pas concernée** : elle reste possible tant qu'aucune facture n'existe.
 - **Les documents déjà annulés ne sont jamais modifiés.** Aucune migration, aucun patch de données.
-- **Aucune surcharge du cœur** : quatre plugins et un réglage. Rien n'est écrit en base en dehors de la configuration.
+- **Aucune surcharge du cœur** : des plugins, un gabarit d'administration et deux réglages. Rien n'est écrit en base en dehors de la configuration.
 - **Traduit** en anglais et en français. **Tests unitaires** inclus.
 
 Messages affichés à l'utilisateur :
@@ -48,6 +50,7 @@ Messages affichés à l'utilisateur :
 | Annuler une facture | Une facture émise ne peut pas être annulée : corrigez-la par un avoir. |
 | « Void » d'une facture | Une facture émise ne peut pas être annulée par un « void » : corrigez-la par un avoir. |
 | Annuler un avoir | Un avoir émis ne peut pas être annulé : émettez une nouvelle facture. |
+| Avoir avec un ajustement (s'il est interdit) | Les ajustements d'avoir sont désactivés : Magento ne leur applique aucune TVA. Remboursez des articles entiers ou les frais de port. |
 
 ## À savoir
 
@@ -69,6 +72,33 @@ Messages affichés à l'utilisateur :
 - Un code qui écrit directement en base, ou qui change l'état (`state`) d'un document et l'enregistre sans
   appeler les méthodes de Magento, n'est pas arrêté : le module garde les méthodes et les services que
   Magento utilise lui-même pour annuler.
+
+## Ajustements d'avoir (option)
+
+Le formulaire d'avoir de Magento a deux montants libres, **Ajustement remboursement** et **Frais
+d'ajustement**. Magento ne leur applique **aucune TVA** : ils sont ajoutés au total ou retirés tels quels. Or un
+geste commercial (une réduction de prix) ou des frais de retour retenus sur le remboursement sont en principe
+soumis à TVA, et les plateformes de facture électronique peuvent refuser ces lignes (exonération de TVA sans
+code VATEX).
+
+Le réglage **Interdire les ajustements d'avoir** (*Non* par défaut) les rend impossibles :
+
+- les deux champs disparaissent du formulaire d'avoir de l'administration (*Ventes > Commandes > Avoir*), y
+  compris après *Mettre à jour les totaux* ; une ligne dit pourquoi ;
+- tout avoir dont un ajustement est différent de zéro est **refusé**, quelle que soit son origine :
+  l'administration, l'API REST (`POST /V1/creditmemo`, `POST /V1/invoice/:id/refund` et
+  `POST /V1/order/:id/refund` avec `arguments.adjustment_positive` / `adjustment_negative`) et tout code qui
+  appelle les services de remboursement de Magento ;
+- **le remboursement des frais de port reste possible** : Magento lui applique la TVA ;
+- les avoirs déjà émis ne sont jamais modifiés ;
+- réglage sur *Non* : Magento se comporte comme d'habitude.
+
+**Conséquence à connaître :** sans ajustement, Magento ne rembourse que des **articles entiers** (et les frais
+de port). Un geste commercial d'un montant libre ne peut plus faire l'objet d'un avoir dans Magento : il doit
+être traité autrement, à décider avec votre expert-comptable.
+
+> C'est un réglage technique, **pas un avis comptable, fiscal ou juridique** : à faire valider par votre
+> expert-comptable.
 
 ## Installation
 
@@ -92,7 +122,13 @@ lecture du code de Magento 2.4.6, 2.4.8-p5 et 2.4.9 : elles sont identiques.
 |---|---|---|
 | Bloquer l'annulation des factures et des avoirs | Oui | Oui : les documents ne peuvent pas être annulés. Non : Magento se comporte comme sans le module. |
 
-La valeur est lue pour le site web du document : chaque site web d'une boutique multi-sites peut avoir la sienne.
+**Boutiques > Configuration > Maxcode > Accounting Lock > Ajustements d'avoir**
+
+| Réglage | Défaut | Rôle |
+|---|---|---|
+| Interdire les ajustements d'avoir | Non | Oui : ni Ajustement remboursement ni Frais d'ajustement sur un avoir (champs masqués, avoir refusé). Non : Magento se comporte comme d'habitude. |
+
+Chaque valeur est lue pour le site web du document : chaque site web d'une boutique multi-sites peut avoir la sienne.
 L'accès au réglage est contrôlé par la ressource ACL `Maxcode_AccountingLock::config`.
 
 ## Pour les développeurs
@@ -103,8 +139,12 @@ L'accès au réglage est contrôlé par la ressource ACL `Maxcode_AccountingLock
 | `Plugin/CreditmemoLock` | `afterCanCancel` (bouton) sur `Magento\Sales\Model\Order\Creditmemo` ; `beforeCancel` ne sert que si une extension ajoute cette méthode, le modèle de Magento n'en a pas |
 | `Plugin/CreditmemoManagementLock` | `beforeCancel` sur `Magento\Sales\Api\CreditmemoManagementInterface` (contrôleur d'administration et route REST) |
 | `Plugin/PaymentGatewayFlow` | `aroundDeny` et `aroundUpdate` sur `Magento\Sales\Model\Order\Payment` : laisse passer l'annulation de facture que Magento déclenche pour un paiement refusé |
+| `Plugin/RefundAdapterAdjustmentLock` | `beforeRefund` sur `Magento\Sales\Model\Order\RefundAdapterInterface`, l'étape par laquelle passe tout remboursement par avoir (service d'avoirs, `RefundInvoice`, `RefundOrder`), avant tout remboursement en ligne et tout enregistrement |
+| `Plugin/RefundInvoiceValidationAdjustmentLock`, `Plugin/RefundOrderValidationAdjustmentLock` | `afterValidate` sur les validateurs des routes REST de remboursement, pour qu'elles répondent avec le message du module et non *Could not save a Creditmemo* |
+| `Plugin/Adminhtml/CreditmemoAdjustmentsForm` | `beforeToHtml` sur `Magento\Sales\Block\Adminhtml\Order\Creditmemo\Create\Adjustments` : gabarit du module (frais de port gardés, deux ajustements retirés) quand les ajustements sont interdits |
+| `Model/AdjustmentGuard` | repère un ajustement (devise de la commande et devise de base), décide, refuse |
 | `Model/Guard` | décide, écrit la ligne de journal, lève la `LocalizedException` |
-| `Model/Config` | lit `maxcode_accounting_lock/general/enabled` pour la vue de magasin du document |
+| `Model/Config` | lit `maxcode_accounting_lock/general/enabled` et `maxcode_accounting_lock/creditmemo/block_adjustments` pour la vue de magasin du document |
 | `dev/prove-lock.php` | script de preuve pour une installation locale : charge une facture ouverte et un avoir en attente dans une transaction SQL annulée à la fin, et vérifie `canCancel()` et les refus |
 
 Sur Magento 2.4.6 à 2.4.9, le service d'avoirs du cœur refuse déjà d'annuler (*You can not cancel Credit Memo*).

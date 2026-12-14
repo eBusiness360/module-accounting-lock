@@ -9,6 +9,10 @@
  Facture : canCancel / canVoid (bouton), cancel (contrôleur d'administration), void (contrôleur et route REST
  /V1/invoices/:id/void). Avoir : canCancel (bouton) et le service cancel (contrôleur et route REST /V1/creditmemo/:id).
  Le plugin sur Payment laisse passer l'annulation que Magento déclenche pour un paiement refusé par la passerelle.
+
+ Ajustements d'avoir (réglage maxcode_accounting_lock/creditmemo/block_adjustments) : RefundAdapterInterface est le
+ passage commun de tout remboursement par avoir (administration, REST /V1/creditmemo, /V1/invoice/:id/refund,
+ /V1/order/:id/refund, code) ; les deux validateurs donnent le message du module aux routes REST de remboursement.
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
@@ -21,6 +25,18 @@
     <type name="Magento\Sales\Api\CreditmemoManagementInterface">
         <plugin name="maxcode_accounting_lock_creditmemo_management"
                 type="Maxcode\AccountingLock\Plugin\CreditmemoManagementLock"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\RefundAdapterInterface">
+        <plugin name="maxcode_accounting_lock_refund_adjustment"
+                type="Maxcode\AccountingLock\Plugin\RefundAdapterAdjustmentLock"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Validation\RefundInvoiceInterface">
+        <plugin name="maxcode_accounting_lock_refund_invoice_adjustment"
+                type="Maxcode\AccountingLock\Plugin\RefundInvoiceValidationAdjustmentLock"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Validation\RefundOrderInterface">
+        <plugin name="maxcode_accounting_lock_refund_order_adjustment"
+                type="Maxcode\AccountingLock\Plugin\RefundOrderValidationAdjustmentLock"/>
     </type>
     <type name="Magento\Sales\Model\Order\Payment">
         <plugin name="maxcode_accounting_lock_payment_gateway_flow"

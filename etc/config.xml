@@ -13,6 +13,9 @@
             <general>
                 <enabled>1</enabled>
             </general>
+            <creditmemo>
+                <block_adjustments>0</block_adjustments>
+            </creditmemo>
         </maxcode_accounting_lock>
     </default>
 </config>

@@ -52,6 +52,36 @@ class ConfigTest extends TestCase
         $this->assertTrue((new Config($scopeConfig))->isEnabled($storeId));
     }
 
+    public function testTheAdjustmentRuleIsReadInTheStoreScope(): void
+    {
+        $scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $scopeConfig->expects($this->once())
+            ->method('isSetFlag')
+            ->with('maxcode_accounting_lock/creditmemo/block_adjustments', 'store', 3)
+            ->willReturn(true);
+
+        $this->assertTrue((new Config($scopeConfig))->isAdjustmentBlocked(3));
+    }
+
+    #[DataProvider('unknownStoreProvider')]
+    public function testTheAdjustmentRuleFallsBackToTheDefaultValueWithoutAStore(int|string|null $storeId): void
+    {
+        $scopeConfig = $this->createMock(ScopeConfigInterface::class);
+        $scopeConfig->expects($this->once())
+            ->method('isSetFlag')
+            ->with('maxcode_accounting_lock/creditmemo/block_adjustments', 'store', null)
+            ->willReturn(false);
+
+        $this->assertFalse((new Config($scopeConfig))->isAdjustmentBlocked($storeId));
+    }
+
+    public function testTheAdjustmentRuleIsOffInTheShippedDefaults(): void
+    {
+        $xml = simplexml_load_file(dirname(__DIR__, 3) . '/etc/config.xml');
+
+        $this->assertSame('0', (string) $xml->default->maxcode_accounting_lock->creditmemo->block_adjustments);
+    }
+
     /**
      * @return array<string, array{int|string|null}>
      */

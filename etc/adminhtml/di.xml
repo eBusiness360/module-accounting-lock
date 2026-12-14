@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @author    eBusiness360 – Maxime LESGUILLIER aka Maxcode
+ * @copyright Copyright © 2026 eBusiness360 – Maxime LESGUILLIER aka Maxcode. Tous droits réservés.
+ * @license   Licence propriétaire — voir le fichier LICENSE
+ */
+
+ Formulaire de création d'avoir : sans les champs d'ajustement quand le réglage les interdit.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Sales\Block\Adminhtml\Order\Creditmemo\Create\Adjustments">
+        <plugin name="maxcode_accounting_lock_creditmemo_adjustments_form"
+                type="Maxcode\AccountingLock\Plugin\Adminhtml\CreditmemoAdjustmentsForm"/>
+    </type>
+</config>

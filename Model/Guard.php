@@ -14,12 +14,13 @@ use Magento\Framework\Phrase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Décide si l'annulation est interdite et refuse la tentative avec une trace sans donnée personnelle.
+ * Décide si l'annulation est interdite et refuse les tentatives bloquées avec une trace sans donnée personnelle.
  */
 class Guard
 {
     public const DOCUMENT_INVOICE = 'invoice';
     public const DOCUMENT_CREDITMEMO = 'creditmemo';
+    public const DOCUMENT_ORDER = 'order';
 
     /**
      * @param Config          $config      Réglage du module.
@@ -60,12 +61,26 @@ class Guard
      */
     public function refuse(string $document, int|string|null $id, string $operation, Phrase $message): never
     {
+        $this->log($document, $id, $operation);
+
+        throw new LocalizedException($message);
+    }
+
+    /**
+     * Écrit la ligne de journal d'une tentative bloquée, sans donnée personnelle.
+     *
+     * @param string          $document  Classe du document (self::DOCUMENT_*).
+     * @param int|string|null $id        Identifiant interne du document.
+     * @param string          $operation Opération tentée (cancel, void, adjustment).
+     *
+     * @return void
+     */
+    public function log(string $document, int|string|null $id, string $operation): void
+    {
         $this->logger->info('blocked', [
             'document' => $document,
             'id' => $id === null || $id === '' ? null : (int) $id,
             'operation' => $operation,
         ]);
-
-        throw new LocalizedException($message);
     }
 }

@@ -1,9 +1,9 @@
 {
     "name": "maxcode/module-accounting-lock",
-    "description": "EN: Makes it impossible to cancel an issued invoice or credit memo in Magento 2: an invoice is corrected with a credit memo, as bookkeeping rules expect. FR : Rend impossible l'annulation d'une facture ou d'un avoir émis dans Magento 2 : une facture se corrige par un avoir.",
+    "description": "EN: Makes it impossible to cancel an issued invoice or credit memo in Magento 2: an invoice is corrected with a credit memo, as bookkeeping rules expect; can also forbid credit memo adjustments, to which Magento applies no VAT. FR : Rend impossible l'annulation d'une facture ou d'un avoir émis dans Magento 2 : une facture se corrige par un avoir ; peut aussi interdire les ajustements d'avoir, auxquels Magento n'applique aucune TVA.",
     "type": "magento2-module",
     "license": "proprietary",
-    "keywords": ["magento2", "invoice", "credit-memo", "accounting", "facture", "avoir", "comptabilite"],
+    "keywords": ["magento2", "invoice", "credit-memo", "adjustment", "vat", "accounting", "facture", "avoir", "comptabilite"],
     "require": {
         "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
         "magento/framework": "^103.0.6",

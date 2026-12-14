@@ -1,0 +1,72 @@
+<?php
+/**
+ * @author    eBusiness360 – Maxime LESGUILLIER aka Maxcode
+ * @copyright Copyright © 2026 eBusiness360 – Maxime LESGUILLIER aka Maxcode. Tous droits réservés.
+ * @license   Licence propriétaire — voir le fichier LICENSE
+ * @package   Maxcode_AccountingLock
+ */
+
+/**
+ * Remplace Magento_Sales::order/creditmemo/create/totals/adjustments.phtml quand les ajustements d'avoir sont
+ * interdits : même ligne « Remboursement des frais de port » (même champ, même validation que Magento), sans les
+ * champs « Ajustement remboursement » et « Frais d'ajustement », avec une ligne qui dit pourquoi.
+ *
+ * @var \Magento\Sales\Block\Adminhtml\Order\Creditmemo\Create\Adjustments $block
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+?>
+<?php $_source = $block->getSource() ?>
+<?php if ($_source): ?>
+    <tr>
+        <td class="label">
+            <?= $block->escapeHtml($block->getShippingLabel()) ?>
+            <div id="shipping_amount_adv"></div>
+        </td>
+        <td>
+            <input type="text"
+                   name="creditmemo[shipping_amount]"
+                   value="<?= /* @noEscape */ $block->formatValue($block->getShippingAmount()) ?>"
+                   class="input-text admin__control-text not-negative-amount"
+                   id="shipping_amount" />
+            <?php $scriptString = <<<script
+                require(['prototype'], function(){
+
+                //<![CDATA[
+                Validation.addAllThese([
+                    [
+                        'not-negative-amount',
+                        '{$block->escapeJs(__('Please enter a positive number in this field.'))}',
+                        function (v) {
+                            if (v.length)
+                                return /^\s*\d+([,.]\d+)*\s*%?\s*$/.test(v);
+                            else
+                                return true;
+                        }
+                    ]
+                ]);
+
+                if ($('shipping_amount')) {
+                    $('shipping_amount').advaiceContainer = $('shipping_amount_adv');
+                    $('shipping_amount').observe('focus', function(event) {
+                        if ($$('button[class="scalable update-button disabled"]').size() > 0) {
+                            enableElements('submit-button');
+                        }
+                    });
+                    $('shipping_amount').observe('change', function (event) {
+                        enableElements('submit-button');
+                    });
+                }
+                //]]>
+
+                });
+script;
+            ?>
+            <?= /* @noEscape */ $secureRenderer->renderTag('script', [], $scriptString, false) ?>
+        </td>
+    </tr>
+    <tr class="maxcode-accounting-lock-adjustments-disabled">
+        <td class="label" colspan="2">
+            <small><?= $block->escapeHtml(__('Credit memo adjustments are disabled: Magento applies no VAT to them. Refund whole items or the shipping instead.')) ?></small>
+        </td>
+    </tr>
+<?php endif; ?>

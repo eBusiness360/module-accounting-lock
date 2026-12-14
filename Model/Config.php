@@ -13,11 +13,13 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Store\Model\ScopeInterface;
 
 /**
- * Réglage du module : blocage actif ou non, au niveau du site web du document.
+ * Réglages du module, lus au niveau du site web du document : blocage des annulations, interdiction des
+ * ajustements d'avoir.
  */
 class Config
 {
     public const XML_PATH_ENABLED = 'maxcode_accounting_lock/general/enabled';
+    public const XML_PATH_BLOCK_ADJUSTMENTS = 'maxcode_accounting_lock/creditmemo/block_adjustments';
 
     /**
      * @param ScopeConfigInterface $scopeConfig Lecture de la configuration.
@@ -39,6 +41,23 @@ class Config
     {
         return $this->scopeConfig->isSetFlag(
             self::XML_PATH_ENABLED,
+            ScopeInterface::SCOPE_STORE,
+            $storeId === null || $storeId === '' ? null : $storeId
+        );
+    }
+
+    /**
+     * Les ajustements d'avoir (« Ajustement remboursement », « Frais d'ajustement ») sont-ils interdits pour
+     * la vue de magasin donnée (donc pour son site web) ? Non par défaut.
+     *
+     * @param int|string|null $storeId Vue de magasin de l'avoir.
+     *
+     * @return bool
+     */
+    public function isAdjustmentBlocked(int|string|null $storeId = null): bool
+    {
+        return $this->scopeConfig->isSetFlag(
+            self::XML_PATH_BLOCK_ADJUSTMENTS,
             ScopeInterface::SCOPE_STORE,
             $storeId === null || $storeId === '' ? null : $storeId
         );
