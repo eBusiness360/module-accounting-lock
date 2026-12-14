@@ -48,7 +48,7 @@ class Config
 
     /**
      * Les ajustements d'avoir (« Ajustement remboursement », « Frais d'ajustement ») sont-ils interdits pour
-     * la vue de magasin donnée (donc pour son site web) ? Non par défaut.
+     * la vue de magasin donnée (donc pour son site web) ? Oui par défaut.
      *
      * @param int|string|null $storeId Vue de magasin de l'avoir.
      *

@@ -4,7 +4,7 @@
 
 # Maxcode Accounting Lock for Magento 2
 
-**Issued invoices and credit memos cannot be canceled any more: the Cancel button disappears and every other way to cancel is refused. Optionally, credit memo adjustments, to which Magento applies no VAT, can be forbidden. Free, no core override, two settings.**
+**Issued invoices and credit memos cannot be canceled any more: the Cancel button disappears and every other way to cancel is refused. Credit memo adjustments, to which Magento applies no VAT, are forbidden too (can be switched off). Free, no core override, two settings.**
 
 ![License: free EULA](https://img.shields.io/badge/license-free%20EULA-1E4FA3)
 ![Magento 2.4](https://img.shields.io/badge/Magento-2.4.x-F26322)
@@ -36,7 +36,7 @@ the order: the figures you reported are no longer the ones in the database.
   adjustment is logged with the internal number of the order and the operation `adjustment`.
 - **One setting for the lock**, on by default: *Stores > Configuration > Maxcode > Accounting Lock*. Per default or per
   website, so a multi-website shop can switch it off for one of its websites.
-- **Optional (off by default): forbid credit memo adjustments.** See [Credit memo adjustments](#credit-memo-adjustments-optional).
+- **Credit memo adjustments forbidden (on by default, can be switched off).** See [Credit memo adjustments](#credit-memo-adjustments).
 - **Canceling an order is not affected**: it stays possible as long as no invoice exists.
 - **Documents that are already canceled are never modified.** There is no migration and no data patch.
 - **No core override**: plugins, one admin template and two settings. Nothing is written to the database apart from the configuration.
@@ -49,7 +49,7 @@ Messages shown to the user:
 | Cancel an invoice | An issued invoice cannot be canceled: correct it with a credit memo. |
 | Void an invoice | An issued invoice cannot be voided: correct it with a credit memo. |
 | Cancel a credit memo | An issued credit memo cannot be canceled: issue a new invoice. |
-| Credit memo with an adjustment (if forbidden) | Credit memo adjustments are disabled: Magento applies no VAT to them. Refund whole items or the shipping instead. |
+| Credit memo with an adjustment (if forbidden, the default) | Credit memo adjustments are disabled: Magento applies no VAT to them. Refund whole items or the shipping instead. |
 
 ## Good to know
 
@@ -73,14 +73,14 @@ Messages shown to the user:
   without calling Magento's methods, is not stopped: the module guards the methods and services that
   Magento itself uses to cancel.
 
-## Credit memo adjustments (optional)
+## Credit memo adjustments
 
 Magento's credit memo form has two free amounts, **Adjustment Refund** and **Adjustment Fee**. Magento applies
 **no VAT** to them: they are added to or taken from the grand total as they are. Yet a goodwill gesture (a
 price reduction) or a return fee kept from the refund is in principle subject to VAT, and e-invoicing
 platforms may refuse these lines (a VAT exemption without a VATEX code).
 
-The setting **Forbid credit memo adjustments** (*No* by default) makes them impossible:
+The setting **Forbid credit memo adjustments** (*Yes* by default) makes them impossible:
 
 - the two fields disappear from the credit memo form in the admin (*Sales > Orders > Credit Memo*), also after
   *Update Totals*; a line says why;
@@ -94,6 +94,11 @@ The setting **Forbid credit memo adjustments** (*No* by default) makes them impo
 **Consequence to know:** without adjustments, Magento only refunds **whole items** (and the shipping). A
 goodwill gesture of any amount can no longer be issued as a credit memo in Magento: it has to be handled
 another way, decided with your accountant.
+
+**Upgrading from 1.0.x:** the rule is on by default, so installing 1.1.0 turns it on for existing shops. To
+keep adjustments, set it to *No* (globally or per website) in the admin, or run
+`bin/magento config:set maxcode_accounting_lock/creditmemo/block_adjustments 0` and then
+`bin/magento cache:clean config`.
 
 > This is a technical setting, **not accounting, tax or legal advice**: have it validated by your accountant.
 
@@ -123,7 +128,7 @@ reading the code of Magento 2.4.6, 2.4.8-p5 and 2.4.9: they are identical.
 
 | Setting | Default | Role |
 |---|---|---|
-| Forbid credit memo adjustments | No | Yes: no Adjustment Refund or Adjustment Fee on a credit memo (fields hidden, credit memo refused). No: Magento behaves as usual. |
+| Forbid credit memo adjustments | Yes | Yes: no Adjustment Refund or Adjustment Fee on a credit memo (fields hidden, credit memo refused). No: Magento behaves as usual. |
 
 Each value is read for the website of the document, so each website of a multi-website shop can have its own.
 Access to the setting is controlled by the ACL resource `Maxcode_AccountingLock::config`.

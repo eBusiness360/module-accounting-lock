@@ -37,7 +37,7 @@
                        showInDefault="1" showInWebsite="1" showInStore="0">
                     <label>Forbid credit memo adjustments</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                    <comment>No (default): Magento behaves as usual. Yes: the Adjustment Refund and Adjustment Fee fields disappear from the credit memo form, and any credit memo with an adjustment other than zero is refused with a message, wherever it comes from (admin, REST API, other code). Refunding the shipping stays possible: Magento applies VAT to it. Consequence to know: without adjustments, Magento only refunds whole items (and the shipping); a goodwill gesture of any amount can no longer be issued as a credit memo in Magento.</comment>
+                    <comment>Yes (default): the Adjustment Refund and Adjustment Fee fields disappear from the credit memo form, and any credit memo with an adjustment other than zero is refused with a message, wherever it comes from (admin, REST API, other code). Refunding the shipping stays possible: Magento applies VAT to it. Consequence to know: without adjustments, Magento only refunds whole items (and the shipping); a goodwill gesture of any amount can no longer be issued as a credit memo in Magento. No: Magento behaves as usual.</comment>
                 </field>
             </group>
         </section>

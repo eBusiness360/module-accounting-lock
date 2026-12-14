@@ -5,12 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage [
 ## [1.1.0] - 2026-12-14 — Interdire les ajustements d'avoir
 
 ### Ajouté
-- Réglage « Interdire les ajustements d'avoir » (*Boutiques > Configuration > Maxcode by eBusiness360.fr > Accounting Lock > Ajustements d'avoir*, par défaut ou par site web, **Non** par défaut). Activé :
+- Réglage « Interdire les ajustements d'avoir » (*Boutiques > Configuration > Maxcode by eBusiness360.fr > Accounting Lock > Ajustements d'avoir*, par défaut ou par site web, **Oui** par défaut). Activé :
   - les champs « Ajustement remboursement » et « Frais d'ajustement » disparaissent du formulaire de création d'avoir (et après « Mettre à jour les totaux ») ; le remboursement des frais de port reste ;
   - tout avoir dont un ajustement est différent de zéro est refusé avec un message clair, quelle que soit son origine : administration, API REST (`POST /V1/creditmemo`, `POST /V1/invoice/:id/refund`, `POST /V1/order/:id/refund`), code qui appelle les services de remboursement de Magento (plugin sur `RefundAdapterInterface`, et sur les validateurs `RefundInvoice` / `RefundOrder` pour le message des routes REST) ;
   - une ligne `blocked` par avoir refusé dans `var/log/maxcode_accounting_lock.log` (numéro interne de la commande, opération `adjustment`).
 - Raison : Magento n'applique aucune TVA aux ajustements, et les plateformes de facture électronique peuvent refuser ces lignes (exonération sans code VATEX). Conséquence : sans ajustement, Magento ne rembourse que des articles entiers (et les frais de port). Réglage technique, à faire valider par votre expert-comptable.
 - Traductions anglais et français, tests unitaires.
+
+### Mise à jour depuis 1.0.x
+- La règle étant active par défaut, la mise à jour vers 1.1.0 l'active sur les boutiques existantes. Pour garder les ajustements : la régler sur Non (globalement ou par site web) dans l'administration, ou `bin/magento config:set maxcode_accounting_lock/creditmemo/block_adjustments 0` puis `bin/magento cache:clean config`.
 
 ### Inchangé
 - Réglage sur Non : comportement natif de Magento. Le blocage des annulations de factures et d'avoirs ne change pas. Aucune migration.

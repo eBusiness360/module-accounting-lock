@@ -75,11 +75,11 @@ class ConfigTest extends TestCase
         $this->assertFalse((new Config($scopeConfig))->isAdjustmentBlocked($storeId));
     }
 
-    public function testTheAdjustmentRuleIsOffInTheShippedDefaults(): void
+    public function testTheAdjustmentRuleIsOnInTheShippedDefaults(): void
     {
         $xml = simplexml_load_file(dirname(__DIR__, 3) . '/etc/config.xml');
 
-        $this->assertSame('0', (string) $xml->default->maxcode_accounting_lock->creditmemo->block_adjustments);
+        $this->assertSame('1', (string) $xml->default->maxcode_accounting_lock->creditmemo->block_adjustments);
     }
 
     /**
