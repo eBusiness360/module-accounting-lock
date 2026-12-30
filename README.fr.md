@@ -108,7 +108,7 @@ l'administration, ou lancez `bin/magento config:set maxcode_accounting_lock/cred
 ## Installation
 
 ```bash
-composer require maxcode/module-accounting-lock
+composer require "maxcode/module-accounting-lock:*"
 bin/magento module:enable Maxcode_AccountingLock
 bin/magento setup:upgrade
 bin/magento setup:di:compile

@@ -105,7 +105,7 @@ keep adjustments, set it to *No* (globally or per website) in the admin, or run
 ## Installation
 
 ```bash
-composer require maxcode/module-accounting-lock
+composer require "maxcode/module-accounting-lock:*"
 bin/magento module:enable Maxcode_AccountingLock
 bin/magento setup:upgrade
 bin/magento setup:di:compile
