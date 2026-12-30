@@ -34,7 +34,7 @@ the order: the figures you reported are no longer the ones in the database.
 - **One line in a log file for each blocked attempt**, with no personal data: the kind of document, its
   internal number, the operation and the word `blocked` (`var/log/maxcode_accounting_lock.log`). A refused
   adjustment is logged with the internal number of the order and the operation `adjustment`.
-- **One setting for the lock**, on by default: *Stores > Configuration > Maxcode > Accounting Lock*. Per default or per
+- **One setting for the lock**, on by default: *Stores > Configuration > Maxcode by eBusiness360.fr > Accounting Lock*. Per default or per
   website, so a multi-website shop can switch it off for one of its websites.
 - **Credit memo adjustments forbidden (on by default, can be switched off).** See [Credit memo adjustments](#credit-memo-adjustments).
 - **Canceling an order is not affected**: it stays possible as long as no invoice exists.
@@ -124,13 +124,13 @@ reading the code of Magento 2.4.6, 2.4.8-p5 and 2.4.9: they are identical.
 
 ## Configuration
 
-**Stores > Configuration > Maxcode > Accounting Lock > Invoices and credit memos**
+**Stores > Configuration > Maxcode by eBusiness360.fr > Accounting Lock > Invoices and credit memos**
 
 | Setting | Default | Role |
 |---|---|---|
 | Block the cancellation of invoices and credit memos | Yes | Yes: documents cannot be canceled. No: Magento behaves as without the module. |
 
-**Stores > Configuration > Maxcode > Accounting Lock > Credit memo adjustments**
+**Stores > Configuration > Maxcode by eBusiness360.fr > Accounting Lock > Credit memo adjustments**
 
 | Setting | Default | Role |
 |---|---|---|

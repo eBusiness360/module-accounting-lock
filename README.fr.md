@@ -35,7 +35,7 @@ chiffres que vous avez déclarés ne sont plus ceux de la base.
 - **Une ligne de journal par tentative bloquée**, sans donnée personnelle : le type du document, son numéro
   interne, l'opération et le mot `blocked` (`var/log/maxcode_accounting_lock.log`). Un ajustement refusé est
   noté avec le numéro interne de la commande et l'opération `adjustment`.
-- **Un réglage pour le blocage**, activé par défaut : *Boutiques > Configuration > Maxcode > Accounting Lock*. Par défaut ou par
+- **Un réglage pour le blocage**, activé par défaut : *Boutiques > Configuration > Maxcode by eBusiness360.fr > Accounting Lock*. Par défaut ou par
   site web : une boutique à plusieurs sites web peut le désactiver pour l'un d'eux.
 - **Ajustements d'avoir interdits (activé par défaut, désactivable).** Voir [Ajustements d'avoir](#ajustements-davoir).
 - **L'annulation d'une commande n'est pas concernée** : elle reste possible tant qu'aucune facture n'existe.
@@ -127,13 +127,13 @@ lecture du code de Magento 2.4.6, 2.4.8-p5 et 2.4.9 : elles sont identiques.
 
 ## Configuration
 
-**Boutiques > Configuration > Maxcode > Accounting Lock > Factures et avoirs**
+**Boutiques > Configuration > Maxcode by eBusiness360.fr > Accounting Lock > Factures et avoirs**
 
 | Réglage | Défaut | Rôle |
 |---|---|---|
 | Bloquer l'annulation des factures et des avoirs | Oui | Oui : les documents ne peuvent pas être annulés. Non : Magento se comporte comme sans le module. |
 
-**Boutiques > Configuration > Maxcode > Accounting Lock > Ajustements d'avoir**
+**Boutiques > Configuration > Maxcode by eBusiness360.fr > Accounting Lock > Ajustements d'avoir**
 
 | Réglage | Défaut | Rôle |
 |---|---|---|
