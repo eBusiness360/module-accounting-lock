@@ -105,12 +105,18 @@ keep adjustments, set it to *No* (globally or per website) in the admin, or run
 ## Installation
 
 ```bash
+bin/magento maintenance:enable
 composer require "maxcode/module-accounting-lock:*"
-bin/magento module:enable Maxcode_AccountingLock
 bin/magento setup:upgrade
 bin/magento setup:di:compile
+bin/magento setup:static-content:deploy fr_FR en_US
 bin/magento cache:flush
+bin/magento maintenance:disable
 ```
+
+- **Update**: the same commands, with `composer update "maxcode/*"` instead of the `composer require` line.
+- Replace `fr_FR en_US` with the languages of your store and its admin.
+- Developer mode: skip `setup:di:compile` and `setup:static-content:deploy`.
 
 Requirements: Magento Open Source or Adobe Commerce 2.4.6 or later, PHP 8.1 or later.
 Tested on Magento Open Source 2.4.8-p5 with PHP 8.4. The methods the module relies on were compared by

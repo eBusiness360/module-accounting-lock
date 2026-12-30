@@ -108,12 +108,18 @@ l'administration, ou lancez `bin/magento config:set maxcode_accounting_lock/cred
 ## Installation
 
 ```bash
+bin/magento maintenance:enable
 composer require "maxcode/module-accounting-lock:*"
-bin/magento module:enable Maxcode_AccountingLock
 bin/magento setup:upgrade
 bin/magento setup:di:compile
+bin/magento setup:static-content:deploy fr_FR en_US
 bin/magento cache:flush
+bin/magento maintenance:disable
 ```
+
+- **Mise à jour** : les mêmes commandes, avec `composer update "maxcode/*"` à la place de la ligne `composer require`.
+- Remplacez `fr_FR en_US` par les langues de votre boutique et de son administration.
+- Mode développeur : sautez `setup:di:compile` et `setup:static-content:deploy`.
 
 Prérequis : Magento Open Source ou Adobe Commerce 2.4.6 ou plus récent, PHP 8.1 ou plus récent.
 Testé sur Magento Open Source 2.4.8-p5 avec PHP 8.4. Les méthodes dont le module dépend ont été comparées par
